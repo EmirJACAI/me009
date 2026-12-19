@@ -1,4 +1,4 @@
-﻿# Secrets and environment configuration
+# Secrets and environment configuration
 .env
 .env.*
 !.env.example
@@ -22,3 +22,5 @@ env/
 # Operating system
 .DS_Store
 Thumbs.db
+
+n# Backup filesn*.backup
