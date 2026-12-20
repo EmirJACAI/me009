@@ -1,4 +1,4 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -33,7 +33,7 @@ class Settings(BaseSettings):
         validation_alias="ME009_DB_PORT",
     )
     database_name: str = Field(
-        default="me009_migration_test",
+        default="me009",
         validation_alias="ME009_DB_NAME",
     )
 
