@@ -9,6 +9,9 @@ from sqlalchemy.orm import configure_mappers
 from app.db.base import Base
 from app import enums
 import app.models  # Ensures all models are registered in Base.metadata
+from app.db.schemas import PROJECT_SCHEMAS
+
+pytestmark = pytest.mark.unit
 
 
 def test_mapper_configuration_validity():
@@ -128,3 +131,9 @@ def test_primary_key_strategy():
         pk = pk_cols[0]
         assert pk.name == "id", f"Primary key column is not 'id' on {table_key}"
 
+
+
+def test_project_schemas_constant_matches_metadata():
+    """PROJECT_SCHEMAS (used by Alembic filtering) must equal the schemas of the models."""
+    assert set(PROJECT_SCHEMAS) == {t.schema for t in Base.metadata.tables.values()}
+    assert len(PROJECT_SCHEMAS) == len(set(PROJECT_SCHEMAS)) == 10
