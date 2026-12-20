@@ -38,8 +38,8 @@ def test_upgrade_downgrade_upgrade_cycle(scratch_database_url, alembic_config):
     engine = create_engine(scratch_database_url)
     try:
         command.upgrade(cfg, "head")
-        assert _counts(engine) == {"schemas": 10, "tables": 44, "fks": 53, "enums": 17}
-        assert _scalar(engine, "select version_num from public.alembic_version") == "7f5551010cd2"
+        assert _counts(engine) == {"schemas": 11, "tables": 50, "fks": 62, "enums": 17}
+        assert _scalar(engine, "select version_num from public.alembic_version") == "p2f_audit_append_only"
 
         # ORM metadata and database must agree (raises CommandError on drift).
         command.check(cfg)
@@ -49,6 +49,6 @@ def test_upgrade_downgrade_upgrade_cycle(scratch_database_url, alembic_config):
         assert _scalar(engine, "select count(*) from public.alembic_version") == 0
 
         command.upgrade(cfg, "head")
-        assert _counts(engine) == {"schemas": 10, "tables": 44, "fks": 53, "enums": 17}
+        assert _counts(engine) == {"schemas": 11, "tables": 50, "fks": 62, "enums": 17}
     finally:
         engine.dispose()
