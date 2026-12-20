@@ -64,6 +64,7 @@ def _configure_kwargs() -> dict:
         "include_name": include_name,
         "include_object": include_object,
         "compare_type": True,
+        "compare_server_default": True,
         "version_table_schema": VERSION_TABLE_SCHEMA,
     }
 
