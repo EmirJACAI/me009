@@ -129,3 +129,35 @@ class GraphEdgeType(str, enum.Enum):
     OVERSIGHT = "OVERSIGHT"
     SEQUENCE = "SEQUENCE"
 
+
+
+class OcrStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class PrescriptionVerificationStatus(str, enum.Enum):
+    UNVERIFIED = "UNVERIFIED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    VERIFIED = "VERIFIED"
+    REJECTED = "REJECTED"
+
+
+class PrescriptionItemStatus(str, enum.Enum):
+    EXTRACTED = "EXTRACTED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    CONFIRMED = "CONFIRMED"
+    CORRECTED = "CORRECTED"
+    REJECTED = "REJECTED"
+
+
+class CaseGraphStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+    BLOCKED = "BLOCKED"
+    CANCELLED = "CANCELLED"

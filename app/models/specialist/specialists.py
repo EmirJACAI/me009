@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from typing import Optional, List, TYPE_CHECKING
 
-from sqlalchemy import String, Text, DateTime, Enum as SQLEnum, Index
+from sqlalchemy import String, Text, DateTime, Enum as SQLEnum, Index, text, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -21,12 +21,11 @@ if TYPE_CHECKING:
 class Specialist(Base):
     __tablename__ = "specialists"
     __table_args__ = (
-        Index("ix_specialists_code", "code", unique=True),
         Index("ix_specialists_category", "category"),
         {"schema": "specialist"}
     )
 
-    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     code: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -35,18 +34,21 @@ class Specialist(Base):
     status: Mapped[SpecialistStatus] = mapped_column(
         SQLEnum(SpecialistStatus, name="specialist_status", schema="specialist"),
         nullable=False,
-        default=SpecialistStatus.ACTIVE
+        default=SpecialistStatus.ACTIVE,
+        server_default=text("'ACTIVE'")
     )
     risk_scope: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
         onupdate=lambda: datetime.now(timezone.utc)
     )
 

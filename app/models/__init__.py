@@ -1,8 +1,16 @@
 """
-Master Export for all 44 ME009 SQLAlchemy ORM Models
+Master Export for all ME009 SQLAlchemy ORM Models (50 tables in 11 schemas)
 """
 
 from app.db.base import Base
+
+# Auth
+from app.models.auth.users import User
+from app.models.auth.roles import Role
+from app.models.auth.permissions import Permission
+from app.models.auth.role_permissions import RolePermission
+from app.models.auth.user_roles import UserRole
+from app.models.auth.refresh_tokens import RefreshToken
 
 # Core
 from app.models.core.cases import Case
@@ -70,6 +78,13 @@ from app.models.audit.human_oversight_events import HumanOversightEvent
 
 __all__ = [
     "Base",
+    # Auth
+    "User",
+    "Role",
+    "Permission",
+    "RolePermission",
+    "UserRole",
+    "RefreshToken",
     # Core
     "Case",
     "CaseMetadata",

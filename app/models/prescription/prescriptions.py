@@ -2,12 +2,12 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from typing import Optional, List, TYPE_CHECKING
 
-from sqlalchemy import String, Float, DateTime, ForeignKey, CheckConstraint, Enum as SQLEnum, Index
+from sqlalchemy import String, Float, DateTime, ForeignKey, CheckConstraint, Enum as SQLEnum, Index, text, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.enums import SourceType
+from app.enums import PrescriptionVerificationStatus, OcrStatus, SourceType
 
 if TYPE_CHECKING:
     from app.models.core.cases import Case
@@ -26,29 +26,41 @@ class Prescription(Base):
         {"schema": "prescription"}
     )
 
-    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     case_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("core.cases.id", ondelete="RESTRICT"),
         nullable=False
     )
     source: Mapped[SourceType] = mapped_column(
-        SQLEnum(SourceType, name="source_type", schema="prescription"),
+        SQLEnum(SourceType, name="source_type", schema="core"),
         nullable=False
     )
     image_reference: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    ocr_status: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ocr_status: Mapped[Optional[OcrStatus]] = mapped_column(
+        SQLEnum(OcrStatus, name="ocr_status", schema="prescription"),
+        nullable=True,
+        default=OcrStatus.PENDING,
+        server_default=text("'PENDING'")
+    )
     ocr_confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    verification_status: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    verification_status: Mapped[Optional[PrescriptionVerificationStatus]] = mapped_column(
+        SQLEnum(PrescriptionVerificationStatus, name="verification_status", schema="prescription"),
+        nullable=True,
+        default=PrescriptionVerificationStatus.UNVERIFIED,
+        server_default=text("'UNVERIFIED'")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
         onupdate=lambda: datetime.now(timezone.utc)
     )
 

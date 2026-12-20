@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from typing import Optional, TYPE_CHECKING
 
-from sqlalchemy import Float, DateTime, ForeignKey, CheckConstraint, Index
+from sqlalchemy import Float, DateTime, ForeignKey, CheckConstraint, Index, text, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,7 +25,7 @@ class CaseTrigger(Base):
         {"schema": "routing"}
     )
 
-    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     case_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("core.cases.id", ondelete="RESTRICT"),
@@ -41,7 +41,8 @@ class CaseTrigger(Base):
     detected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now()
     )
 
     case: Mapped["Case"] = relationship("Case", back_populates="case_triggers")
