@@ -1,4 +1,4 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 from collections.abc import Generator
 
 from sqlalchemy import create_engine

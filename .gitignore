@@ -23,4 +23,12 @@ env/
 .DS_Store
 Thumbs.db
 
-n# Backup filesn*.backup
+# Backup files
+*.backup
+*.bak
+
+# Local data and dumps (never commit patient or database data)
+*.dump
+*.sql.gz
+/backups/
+/uploads/
