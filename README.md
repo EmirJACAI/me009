@@ -2,12 +2,13 @@
 
 سامانه هوشمند کمک‌داروسازی (سیستم کمک‌تصمیم‌گیری؛ جایگزین پزشک یا داروساز نیست).
 
-## وضعیت فعلی (فاز ۱: تثبیت زیرساخت)
+## وضعیت فعلی (پایان فاز ۲)
 
-- ۱۰ Schema، ۴۴ جدول، ۵۳ کلید خارجی (SQLAlchemy 2.x)
-- Alembic: مسیر فعال `migrations/` (دو Revision). `upgrade`، `downgrade` و `upgrade` مجدد روی PostgreSQL 16 تست شده است.
+- ۱۱ Schema، ۵۰ جدول، ۶۲ کلید خارجی (SQLAlchemy 2.x). Schema جدید `auth` فقط ساختار احراز هویت است (هنوز کد login/JWT نیست).
+- Alembic: مسیر فعال `migrations/` با ۸ Revision خطی؛ هر Revision جداگانه `upgrade` و `downgrade` دقیق دارد و تست شده است.
 - API: فقط `/health` و `/health/db`
 - موتور نسخه، ایمنی، شواهد و متخصص‌ها هنوز پیاده‌سازی **نشده‌اند**.
+- تصمیم‌ها: `docs/DECISIONS.md`، وضعیت: `docs/STATUS.md`، گزارش امنیتی: `docs/SECURITY_REPORT_PHASE2.md`
 
 ## راه‌اندازی (Windows / PowerShell)
 
@@ -59,8 +60,9 @@ $env:ME009_DB_NAME = "me009"
 $env:ME009_CONFIRM_MIGRATE_DB = "me009"
 alembic upgrade head
 Remove-Item Env:ME009_CONFIRM_MIGRATE_DB
-alembic current    # باید 7f5551010cd2 (head) نشان دهد
+alembic current    # باید p2f_audit_append_only (head) نشان دهد
 alembic check      # باید No new upgrade operations detected نشان دهد
 ```
 
-بازگشت (فقط قبل از ثبت هر داده‌ای): `alembic downgrade base` با همان متغیرها.
+بازگشت: `alembic downgrade -1` یک Revision به عقب می‌رود. تبدیل نوع‌ها داده را حفظ می‌کند، ولی `downgrade` فاز ۲e
+جدول‌های `auth` و داده‌های آن‌ها را حذف می‌کند و `downgrade base` همه‌چیز را حذف می‌کند؛ هرگز بعد از ثبت داده واقعی بدون پشتیبان اجرا نشود.

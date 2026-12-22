@@ -22,12 +22,22 @@ def test_mapper_configuration_validity():
         pytest.fail(f"SQLAlchemy mapper configuration failed: {str(e)}")
 
 
-def test_table_count_and_naming_audit():
-    """Verify that exactly 44 tables across the 10 approved schemas are registered."""
-    tables = Base.metadata.tables
-    assert len(tables) == 44, f"Expected exactly 44 tables, found {len(tables)}"
+AUTH_TABLES = {
+    "auth.users",
+    "auth.roles",
+    "auth.permissions",
+    "auth.role_permissions",
+    "auth.user_roles",
+    "auth.refresh_tokens",
+}
 
-    expected_tables = {
+
+def test_table_count_and_naming_audit():
+    """The original 44 tables must all still exist; Phase 2 adds exactly the 6 auth tables."""
+    tables = Base.metadata.tables
+    assert len(tables) == 50, f"Expected exactly 50 tables, found {len(tables)}"
+
+    original_tables = {
         "core.cases",
         "core.case_metadata",
         "clinical.patient_contexts",
@@ -74,12 +84,14 @@ def test_table_count_and_naming_audit():
         "audit.human_oversight_events",
     }
 
+    assert len(original_tables) == 44
     actual_tables = set(tables.keys())
-    assert actual_tables == expected_tables, f"Table set mismatch: {actual_tables ^ expected_tables}"
+    assert original_tables <= actual_tables, f"Original tables missing: {original_tables - actual_tables}"
+    assert actual_tables - original_tables == AUTH_TABLES, f"Unexpected tables: {actual_tables - original_tables}"
 
 
 def test_schema_count_audit():
-    """Verify that all 10 distinct schemas are present."""
+    """The original 10 schemas remain; Phase 2 adds the ``auth`` schema (11 in total)."""
     schemas = {table.schema for table in Base.metadata.tables.values()}
     expected_schemas = {
         "core",
@@ -92,12 +104,13 @@ def test_schema_count_audit():
         "evidence",
         "pharmacy",
         "audit",
+        "auth",
     }
     assert schemas == expected_schemas, f"Schema mismatch: {schemas ^ expected_schemas}"
 
 
 def test_enum_audit():
-    """Verify that all 13 authoritative enums exist and match approved definitions."""
+    """Verify the authoritative enums exist and match approved definitions."""
     assert len(enums.CaseStatus) == 15
     assert len(enums.DataStatus) == 5
     assert len(enums.SourceType) == 9
@@ -111,6 +124,11 @@ def test_enum_audit():
     assert len(enums.EvidenceSourceType) == 8
     assert len(enums.GraphNodeStatus) == 8
     assert len(enums.GraphEdgeType) == 7
+    # Added in Phase 2 (docs/DECISIONS.md D-008)
+    assert len(enums.OcrStatus) == 4
+    assert len(enums.PrescriptionVerificationStatus) == 4
+    assert len(enums.PrescriptionItemStatus) == 5
+    assert len(enums.CaseGraphStatus) == 7
 
 
 def test_foreign_key_delete_policy():
@@ -136,4 +154,4 @@ def test_primary_key_strategy():
 def test_project_schemas_constant_matches_metadata():
     """PROJECT_SCHEMAS (used by Alembic filtering) must equal the schemas of the models."""
     assert set(PROJECT_SCHEMAS) == {t.schema for t in Base.metadata.tables.values()}
-    assert len(PROJECT_SCHEMAS) == len(set(PROJECT_SCHEMAS)) == 10
+    assert len(PROJECT_SCHEMAS) == len(set(PROJECT_SCHEMAS)) == 11

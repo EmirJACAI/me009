@@ -1,4 +1,4 @@
-"""The ten PostgreSQL schemas owned by ME009 (single source of truth)."""
+"""The eleven PostgreSQL schemas owned by ME009 (single source of truth)."""
 
 PROJECT_SCHEMAS: tuple[str, ...] = (
     "core",
@@ -11,4 +11,5 @@ PROJECT_SCHEMAS: tuple[str, ...] = (
     "evidence",
     "pharmacy",
     "audit",
+    "auth",
 )
