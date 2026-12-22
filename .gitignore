@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- ME009 project-specific ----
+# Secrets and environment configuration (the template ignores only .env)
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Backup files
+*.backup
+*.bak
+
+# Local data and dumps (never commit patient or database data)
+*.dump
+*.sql.gz
+/backups/
+/uploads/
